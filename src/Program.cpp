@@ -27,10 +27,10 @@ static const Vertex vertices[24] = {
 	{ glm::vec3( 0.5f,  0.5f, -0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 1.0f) },
 	{ glm::vec3(-0.5f,  0.5f, -0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 1.0f) },
 
-	{ glm::vec3(-0.5f, -0.5f, 0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 0.0f) },
-	{ glm::vec3( 0.5f, -0.5f, 0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 0.0f) },
-	{ glm::vec3( 0.5f,  0.5f, 0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 1.0f) },
-	{ glm::vec3(-0.5f,  0.5f, 0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 1.0f) }, // 7
+	{ glm::vec3(-0.5f, -0.5f, 0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 0.0f) },
+	{ glm::vec3( 0.5f, -0.5f, 0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 0.0f) },
+	{ glm::vec3( 0.5f,  0.5f, 0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 1.0f) },
+	{ glm::vec3(-0.5f,  0.5f, 0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 1.0f) },
 
 	{ glm::vec3(-0.5f, -0.5f,  0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 0.0f) },
 	{ glm::vec3(-0.5f, -0.5f, -0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 0.0f) },
@@ -47,20 +47,20 @@ static const Vertex vertices[24] = {
 	{ glm::vec3( 0.5f,  0.5f,  0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 1.0f) },
 	{ glm::vec3(-0.5f,  0.5f,  0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 1.0f) },
 
-	{ glm::vec3(-0.5f, -0.5f, -0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 0.0f) },
-	{ glm::vec3( 0.5f, -0.5f, -0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 0.0f) },
-	{ glm::vec3( 0.5f, -0.5f,  0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 1.0f) },
-	{ glm::vec3(-0.5f, -0.5f,  0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 1.0f) },
+	{ glm::vec3(-0.5f, -0.5f, -0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 0.0f) },
+	{ glm::vec3( 0.5f, -0.5f, -0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 0.0f) },
+	{ glm::vec3( 0.5f, -0.5f,  0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 1.0f) },
+	{ glm::vec3(-0.5f, -0.5f,  0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 1.0f) },
 };
 
 // sizeof(trinagles) = 36 * 4 = 144 bytes
 static const Triangle triangles[12] = {
-	{0, 1, 2}, {2, 3, 0},
-	{5, 4, 7}, {7, 6, 5},
-	{0, 4, 5}, {5, 1, 0},
-	{3, 2, 6}, {6, 7, 3},
-	{4, 0, 3}, {3, 7, 4},
-	{1, 5, 6}, {6, 2, 1},
+	{0, 1, 2},		{2, 3, 0},			// front
+	{4, 5, 6},		{6, 7, 4},			// back
+	{8, 9, 10},		{10, 11, 8},		// left
+	{12, 13, 14},	{14, 15, 12},		// right
+	{16, 17, 18},	{18, 19, 16},		// top
+	{20, 21, 22},	{22, 23, 20},		// bottom
 };
 
 int main()
@@ -88,11 +88,11 @@ int main()
 	// link the buffer object with the attribute array
 
 	//void glVertexAttribPointer(GLuint index,
-	//	GLint size,
-	//	GLenum type,
-	//	GLboolean normalized,
-	//	GLsizei stride,
-	//	const GLvoid * pointer);
+	//		GLint size,
+	//		GLenum type,
+	//		GLboolean normalized,
+	//		GLsizei stride,
+	//		const GLvoid * pointer);
 
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0);
 	glEnableVertexAttribArray(0);
@@ -146,11 +146,13 @@ int main()
 	shader.SetInt("theTexture", 0);
 	shader.SetInt("theTexture1", 1);
 
+	glEnable(GL_DEPTH_TEST);
+
 	while (Engine::Backend::IsWindowOpen())
 	{
 		Engine::Backend::BeginFrame();
 
-		glClear(GL_COLOR_BUFFER_BIT);
+		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
 		glActiveTexture(GL_TEXTURE0);
 		glBindTexture(GL_TEXTURE_2D, theTexture);
@@ -164,7 +166,7 @@ int main()
 
 		glm::mat4 transform = glm::mat4(1.0f);
 		transform = glm::scale(transform, glm::vec3(0.75, 0.75, 0.75));
-		transform = glm::rotate(transform, float(Engine::Backend::GetTime()), glm::vec3(0.0, 0.0, 1.0));
+		transform = glm::rotate(transform, float(Engine::Backend::GetTime()), glm::vec3(0.5, 1.0, 0.0));
 		shader.SetMatrix4("transform", transform);
 
 		Engine::Backend::EndFrame();
