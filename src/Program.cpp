@@ -1,5 +1,6 @@
 ﻿#include <GL/glew.h>
 #include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
 #include <iostream>
 #include <cstddef>
 #include <stb_image.h>
@@ -21,36 +22,45 @@ struct Triangle
 
 // sizeof(Vertex) * sizeof(vertices) = 24 * 32 = 768 bytes
 static const Vertex vertices[24] = {
-	{ glm::vec3(0,0,0), glm::vec3(1,1,1), glm::vec2(0.0f, 0.0f) },
-	{ glm::vec3(1,0,0), glm::vec3(1,1,1), glm::vec2(1.0f, 0.0f) },
-	{ glm::vec3(1,1,0), glm::vec3(1,1,1), glm::vec2(1.0f, 1.0f) },
-	{ glm::vec3(0,1,0), glm::vec3(1,1,1), glm::vec2(0.0f, 1.0f) },
+	{ glm::vec3(-0.5f, -0.5f, -0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 0.0f) },
+	{ glm::vec3( 0.5f, -0.5f, -0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 0.0f) },
+	{ glm::vec3( 0.5f,  0.5f, -0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 1.0f) },
+	{ glm::vec3(-0.5f,  0.5f, -0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 1.0f) },
 
-	{ glm::vec3(0,0,1), glm::vec3(1,1,1), glm::vec2(0.0f, 0.0f) },
-	{ glm::vec3(1,0,1), glm::vec3(1,1,1), glm::vec2(1.0f, 0.0f) },
-	{ glm::vec3(1,1,1), glm::vec3(1,1,1), glm::vec2(1.0f, 1.0f) },
-	{ glm::vec3(0,1,1), glm::vec3(1,1,1), glm::vec2(0.0f, 1.0f) },
+	{ glm::vec3(-0.5f, -0.5f, 0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 0.0f) },
+	{ glm::vec3( 0.5f, -0.5f, 0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 0.0f) },
+	{ glm::vec3( 0.5f,  0.5f, 0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 1.0f) },
+	{ glm::vec3(-0.5f,  0.5f, 0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 1.0f) }, // 7
 
-	{ glm::vec3(0,0,1), glm::vec3(1,1,1), glm::vec2(0.0f, 0.0f) },
-	{ glm::vec3(0,0,0), glm::vec3(1,1,1), glm::vec2(1.0f, 0.0f) },
-	{ glm::vec3(0,1,0), glm::vec3(1,1,1), glm::vec2(1.0f, 1.0f) },
-	{ glm::vec3(1,0,1), glm::vec3(1,1,1), glm::vec2(0.0f, 1.0f) },
+	{ glm::vec3(-0.5f, -0.5f,  0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 0.0f) },
+	{ glm::vec3(-0.5f, -0.5f, -0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 0.0f) },
+	{ glm::vec3(-0.5f,  0.5f, -0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 1.0f) },
+	{ glm::vec3(-0.5f,  0.5f,  0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 1.0f) },
 
-	{ glm::vec3(1,0,0), glm::vec3(1,1,1), glm::vec2(0.0f, 0.0f) },
-	{ glm::vec3(1,0,1), glm::vec3(1,1,1), glm::vec2(1.0f, 0.0f) },
-	{ glm::vec3(1,1,1), glm::vec3(1,1,1), glm::vec2(1.0f, 1.0f) },
-	{ glm::vec3(1,1,0), glm::vec3(1,1,1), glm::vec2(0.0f, 1.0f) },
+	{ glm::vec3(0.5f, -0.5f, -0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 0.0f) },
+	{ glm::vec3(0.5f, -0.5f,  0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 0.0f) },
+	{ glm::vec3(0.5f,  0.5f,  0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 1.0f) },
+	{ glm::vec3(0.5f,  0.5f, -0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 1.0f) },
+
+	{ glm::vec3(-0.5f,  0.5f, -0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 0.0f) },
+	{ glm::vec3( 0.5f,  0.5f, -0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 0.0f) },
+	{ glm::vec3( 0.5f,  0.5f,  0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 1.0f) },
+	{ glm::vec3(-0.5f,  0.5f,  0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 1.0f) },
+
+	{ glm::vec3(-0.5f, -0.5f, -0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 0.0f) },
+	{ glm::vec3( 0.5f, -0.5f, -0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 0.0f) },
+	{ glm::vec3( 0.5f, -0.5f,  0.5f), glm::vec3(1, 1, 1), glm::vec2(1.0f, 1.0f) },
+	{ glm::vec3(-0.5f, -0.5f,  0.5f), glm::vec3(1, 1, 1), glm::vec2(0.0f, 1.0f) },
 };
 
 // sizeof(trinagles) = 36 * 4 = 144 bytes
 static const Triangle triangles[12] = {
-
 	{0, 1, 2}, {2, 3, 0},
 	{5, 4, 7}, {7, 6, 5},
 	{0, 4, 5}, {5, 1, 0},
 	{3, 2, 6}, {6, 7, 3},
 	{4, 0, 3}, {3, 7, 4},
-	{1, 5, 6}, {6, 2, 1}
+	{1, 5, 6}, {6, 2, 1},
 };
 
 int main()
@@ -95,17 +105,46 @@ int main()
 
 	Engine::API::Shader shader("Assets/Shaders/vertex.glsl", "Assets/Shaders/fragment.glsl");
 
+	GLuint theTexture;
+	glGenTextures(1, &theTexture);
+	glBindTexture(GL_TEXTURE_2D, theTexture);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 	int width, height, nrChannels;
-	GLuint texture;
-	glGenTextures(1, &texture);
-	glBindTexture(GL_TEXTURE_2D, texture);
+	stbi_set_flip_vertically_on_load(true);
 	unsigned char *data = stbi_load("Assets/Textures/-0silo2_p2.png", &width, &height, &nrChannels, 0);
 	if (!data)
 	{
 		std::cout << "ERROR::RESOURCE_MANAGER::TEXTURE::TEXTURE_LOAD_FAIL" << std::endl;
+		return -1;
 	}
 	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
 	glGenerateMipmap(GL_TEXTURE_2D);
+	stbi_image_free(data);
+
+	GLuint theTexture1;
+	glGenTextures(1, &theTexture1);
+	glBindTexture(GL_TEXTURE_2D, theTexture1);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_BORDER);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_BORDER);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	stbi_set_flip_vertically_on_load(true);
+	data = stbi_load("Assets/Textures/dg-classic-black-rectangular.png", &width, &height, &nrChannels, 0);
+	if (!data)
+	{
+		std::cout << "ERROR::RESOURCE_MANAGER::TEXTURE::TEXTURE_LOAD_FAIL" << std::endl;
+		return -1;
+	}
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+	glGenerateMipmap(GL_TEXTURE_2D);
+	stbi_image_free(data);
+
+	shader.Use();
+	shader.SetInt("theTexture", 0);
+	shader.SetInt("theTexture1", 1);
 
 	while (Engine::Backend::IsWindowOpen())
 	{
@@ -113,13 +152,20 @@ int main()
 
 		glClear(GL_COLOR_BUFFER_BIT);
 
+		glActiveTexture(GL_TEXTURE0);
+		glBindTexture(GL_TEXTURE_2D, theTexture);
+		glActiveTexture(GL_TEXTURE1);
+		glBindTexture(GL_TEXTURE_2D, theTexture1);
+
 		// activate shader program object
 		shader.Use();
-
-		glBindTexture(GL_TEXTURE_2D, texture);
 		glBindVertexArray(vertexArrayObject);
 		glDrawElements(GL_TRIANGLES, 12 * 3, GL_UNSIGNED_INT, 0);
-		glBindVertexArray(0);
+
+		glm::mat4 transform = glm::mat4(1.0f);
+		transform = glm::scale(transform, glm::vec3(0.75, 0.75, 0.75));
+		transform = glm::rotate(transform, float(Engine::Backend::GetTime()), glm::vec3(0.0, 0.0, 1.0));
+		shader.SetMatrix4("transform", transform);
 
 		Engine::Backend::EndFrame();
 	}
