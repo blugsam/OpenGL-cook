@@ -20,4 +20,5 @@ set(GLFW_INSTALL OFF CACHE BOOL "" FORCE)
 # Include sub-projects.
 add_subdirectory("vendor/glfw-3.4")
 add_subdirectory("vendor/glm")
+add_subdirectory("vendor/stb")
 add_subdirectory ("src")

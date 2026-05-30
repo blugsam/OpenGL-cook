@@ -16,14 +16,16 @@ target_link_libraries(OpenGL_cook PRIVATE
     glew
     opengl32
     glm
+    stb
 )
 
 add_subdirectory(Backend)
 add_subdirectory(API)
 
 add_custom_command(TARGET OpenGL_cook POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E make_directory
-        "${CMAKE_SOURCE_DIR}/Assets/Shaders"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_SOURCE_DIR}/src/Assets/Textures"
+        "$<TARGET_FILE_DIR:OpenGL_cook>/Assets/Textures"
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_SOURCE_DIR}/src/Assets/Shaders"
         "$<TARGET_FILE_DIR:OpenGL_cook>/Assets/Shaders"

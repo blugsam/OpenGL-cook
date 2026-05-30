@@ -2,6 +2,7 @@
 #include <glm/glm.hpp>
 #include <iostream>
 #include <cstddef>
+#include <stb_image.h>
 
 import Engine.Backend;
 import Shader;
@@ -10,6 +11,7 @@ struct Vertex
 {
 	glm::vec3 pos;
 	glm::vec3 col;
+	glm::vec2 uv;
 };
 
 struct Triangle
@@ -17,18 +19,32 @@ struct Triangle
 	unsigned int a, b, c;
 };
 
-static const Vertex vertices[8] = {
-	{ glm::vec3(0,0,0), glm::vec3(1,1,1) }, // 0
-	{ glm::vec3(1,0,0), glm::vec3(1,1,1) }, // 1
-	{ glm::vec3(1,1,0), glm::vec3(1,1,1) }, // 2
-	{ glm::vec3(0,1,0), glm::vec3(1,1,1) }, // 3
-	{ glm::vec3(0,0,1), glm::vec3(1,1,1) }, // 4
-	{ glm::vec3(1,0,1), glm::vec3(1,1,1) }, // 5
-	{ glm::vec3(1,1,1), glm::vec3(1,1,1) }, // 6
-	{ glm::vec3(0,1,1), glm::vec3(1,1,1) }, // 7
+// sizeof(Vertex) * sizeof(vertices) = 24 * 32 = 768 bytes
+static const Vertex vertices[24] = {
+	{ glm::vec3(0,0,0), glm::vec3(1,1,1), glm::vec2(0.0f, 0.0f) },
+	{ glm::vec3(1,0,0), glm::vec3(1,1,1), glm::vec2(1.0f, 0.0f) },
+	{ glm::vec3(1,1,0), glm::vec3(1,1,1), glm::vec2(1.0f, 1.0f) },
+	{ glm::vec3(0,1,0), glm::vec3(1,1,1), glm::vec2(0.0f, 1.0f) },
+
+	{ glm::vec3(0,0,1), glm::vec3(1,1,1), glm::vec2(0.0f, 0.0f) },
+	{ glm::vec3(1,0,1), glm::vec3(1,1,1), glm::vec2(1.0f, 0.0f) },
+	{ glm::vec3(1,1,1), glm::vec3(1,1,1), glm::vec2(1.0f, 1.0f) },
+	{ glm::vec3(0,1,1), glm::vec3(1,1,1), glm::vec2(0.0f, 1.0f) },
+
+	{ glm::vec3(0,0,1), glm::vec3(1,1,1), glm::vec2(0.0f, 0.0f) },
+	{ glm::vec3(0,0,0), glm::vec3(1,1,1), glm::vec2(1.0f, 0.0f) },
+	{ glm::vec3(0,1,0), glm::vec3(1,1,1), glm::vec2(1.0f, 1.0f) },
+	{ glm::vec3(1,0,1), glm::vec3(1,1,1), glm::vec2(0.0f, 1.0f) },
+
+	{ glm::vec3(1,0,0), glm::vec3(1,1,1), glm::vec2(0.0f, 0.0f) },
+	{ glm::vec3(1,0,1), glm::vec3(1,1,1), glm::vec2(1.0f, 0.0f) },
+	{ glm::vec3(1,1,1), glm::vec3(1,1,1), glm::vec2(1.0f, 1.0f) },
+	{ glm::vec3(1,1,0), glm::vec3(1,1,1), glm::vec2(0.0f, 1.0f) },
 };
 
+// sizeof(trinagles) = 36 * 4 = 144 bytes
 static const Triangle triangles[12] = {
+
 	{0, 1, 2}, {2, 3, 0},
 	{5, 4, 7}, {7, 6, 5},
 	{0, 4, 5}, {5, 1, 0},
@@ -60,13 +76,36 @@ int main()
 	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(triangles), triangles, GL_STATIC_DRAW);
 
 	// link the buffer object with the attribute array
+
+	//void glVertexAttribPointer(GLuint index,
+	//	GLint size,
+	//	GLenum type,
+	//	GLboolean normalized,
+	//	GLsizei stride,
+	//	const GLvoid * pointer);
+
 	glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0);
 	glEnableVertexAttribArray(0);
 
 	glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, col));
 	glEnableVertexAttribArray(1);
 
+	glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)offsetof(Vertex, uv));
+	glEnableVertexAttribArray(2);
+
 	Engine::API::Shader shader("Assets/Shaders/vertex.glsl", "Assets/Shaders/fragment.glsl");
+
+	int width, height, nrChannels;
+	GLuint texture;
+	glGenTextures(1, &texture);
+	glBindTexture(GL_TEXTURE_2D, texture);
+	unsigned char *data = stbi_load("Assets/Textures/-0silo2_p2.png", &width, &height, &nrChannels, 0);
+	if (!data)
+	{
+		std::cout << "ERROR::RESOURCE_MANAGER::TEXTURE::TEXTURE_LOAD_FAIL" << std::endl;
+	}
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+	glGenerateMipmap(GL_TEXTURE_2D);
 
 	while (Engine::Backend::IsWindowOpen())
 	{
@@ -74,9 +113,10 @@ int main()
 
 		glClear(GL_COLOR_BUFFER_BIT);
 
-		// activate program object
+		// activate shader program object
 		shader.Use();
 
+		glBindTexture(GL_TEXTURE_2D, texture);
 		glBindVertexArray(vertexArrayObject);
 		glDrawElements(GL_TRIANGLES, 12 * 3, GL_UNSIGNED_INT, 0);
 		glBindVertexArray(0);
